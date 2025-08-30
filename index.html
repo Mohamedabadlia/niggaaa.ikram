@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Do you love Mohamed?</title>
+  <style>
+    :root{
+      --bg:#0f1020;
+      --card:#14162b;
+      --text:#f2f4ff;
+      --accent:#ff4d6d;
+      --yes:#00d084;
+      --no:#ff4757;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      background: radial-gradient(1200px 600px at 10% -10%, #2a2c57 0%, transparent 60%),
+                  radial-gradient(800px 400px at 100% 0%, #3b2e5a 0%, transparent 60%),
+                  linear-gradient(180deg, #0b0c1a 0%, var(--bg) 100%);
+      color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      overflow:hidden;
+    }
+    .card{
+      width:min(92vw, 560px); background:var(--card); border-radius:24px; padding:32px; position:relative;
+      box-shadow:0 10px 35px rgba(0,0,0,.45), 0 2px 0 1px rgba(255,255,255,.04) inset;
+      text-align:center; overflow:visible;
+      animation:pop .6s cubic-bezier(.2, .9, .2, 1) both;
+    }
+    @keyframes pop{from{transform:scale(.92); opacity:0} to{transform:scale(1); opacity:1}}h1{font-size: clamp(28px, 4.5vw, 42px); margin:0 0 14px; letter-spacing:.5px}
+p.lead{opacity:.85; margin:.25rem 0 1.5rem}
+
+.buttons{position:relative; height:140px; display:flex; align-items:center; justify-content:center; gap:16px}
+.btn{
+  position:relative; border:none; border-radius:999px; padding:14px 26px; font-weight:700; font-size:18px;
+  cursor:pointer; transition:transform .08s ease, box-shadow .2s ease, background .2s ease; user-select:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.btn:active{transform:translateY(1px) scale(.98)}
+.yes{background:var(--yes); color:#063;}
+.no{background:var(--no); color:#fff;}
+
+.footer{margin-top:18px; font-size:13px; opacity:.6}
+
+.hidden{display:none}
+
+/* Floating hearts background */
+.heart{position:absolute; pointer-events:none; opacity:.15; font-size:22px; animation: floatUp 12s linear infinite}
+@keyframes floatUp { from{ transform:translateY(40px); } to{ transform:translateY(-120vh);} }
+
+/* Success message */
+.big-msg{ font-size: clamp(28px, 5vw, 48px); font-weight:900; letter-spacing:.5px; margin:6px 0 0; }
+.sub-msg{ opacity:.85; margin-top:8px }
+
+/* Canvas sits behind content when active */
+#fxCanvas{position:fixed; inset:0; z-index:0; pointer-events:none;}
+.card, .heart { z-index: 1; }
+
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>  <!-- decorative hearts --><span class="heart" style="left:8%; animation-delay:0s">💖</span> <span class="heart" style="left:24%; animation-delay:2s">💘</span> <span class="heart" style="left:42%; animation-delay:4s">💝</span> <span class="heart" style="left:64%; animation-delay:1s">💞</span> <span class="heart" style="left:82%; animation-delay:3s">💓</span>
+
+  <section class="card" id="card">
+    <h1>Do you love Mohamed?</h1>
+    <p class="lead">Answer honestly 😄</p><div class="buttons" id="btnWrap">
+  <button class="btn yes" id="yesBtn" aria-label="Yes">Yes ❤️</button>
+  <button class="btn no" id="noBtn" aria-label="No">No 😅</button>
+</div>
+
+<div id="success" class="hidden">
+  <div class="big-msg">Mohamed loves you too! 💞</div>
+  <div class="sub-msg">Forever and always.</div>
+</div>
+
+<div class="footer">Made with love 💗</div>
+
+  </section>  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const wrap   = document.getElementById('btnWrap');
+    const success= document.getElementById('success');
+    const card   = document.getElementById('card');
+    const canvas = document.getElementById('fxCanvas');
+    const ctx    = canvas.getContext('2d');
+
+    // Resize canvas to full screen
+    function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    // Make the NO button run away
+    function moveNo(){
+      const btn = noBtn;
+      const pad = 16;
+      const maxX = window.innerWidth  - btn.offsetWidth  - pad;
+      const maxY = window.innerHeight - btn.offsetHeight - pad;
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+      btn.style.position = 'fixed';
+      btn.style.left = x + 'px';
+      btn.style.top  = y + 'px';
+    }
+
+    noBtn.addEventListener('mouseenter', moveNo);
+    noBtn.addEventListener('click', moveNo);
+    noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); moveNo(); }, {passive:false});
+
+    // Fireworks engine (tiny, no libraries)
+    const bursts = []; // active particles
+
+    function burst(x, y){
+      const colors = ['#ff4d6d','#ffd166','#06d6a0','#118ab2','#c77dff','#f72585'];
+      const count = 120;
+      for(let i=0;i<count;i++){
+        const angle = (Math.PI * 2) * Math.random();
+        const speed = 2 + Math.random() * 5;
+        bursts.push({
+          x, y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed,
+          g: 0.035 + Math.random()*0.02, // gravity
+          life: 90 + 30*Math.random(),
+          size: 2 + Math.random()*3,
+          color: colors[(Math.random()*colors.length)|0],
+          alpha: 1
+        });
+      }
+    }
+
+    function animate(){
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+      for(let i=bursts.length-1; i>=0; i--){
+        const p = bursts[i];
+        p.vy += p.g; // gravity
+        p.x  += p.vx;
+        p.y  += p.vy;
+        p.life -= 1;
+        p.alpha = Math.max(0, p.life/120);
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fill();
+        if(p.life <= 0 || p.y > canvas.height+10){ bursts.splice(i,1); }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function celebrate(){
+      // multiple bursts across the screen
+      const times = 12;
+      for(let i=0;i<times;i++){
+        setTimeout(()=>{
+          const x = Math.random() * canvas.width * 0.9 + canvas.width*0.05;
+          const y = Math.random() * canvas.height * 0.4 + canvas.height*0.1;
+          burst(x,y);
+        }, i*180);
+      }
+      // center burst
+      const rect = card.getBoundingClientRect();
+      burst(rect.left + rect.width/2, rect.top + 30);
+    }
+
+    yesBtn.addEventListener('click', () => {
+      wrap.classList.add('hidden');
+      success.classList.remove('hidden');
+      celebrate();
+    });
+  </script></body>
+</html>
