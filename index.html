@@ -12,162 +12,151 @@
       --yes:#00d084;
       --no:#ff4757;
     }
-    *{box-sizing:border-box}
+    *{box-sizing:border-box; margin:0; padding:0}
     body{
-      margin:0; min-height:100vh; display:grid; place-items:center;
-      background: radial-gradient(1200px 600px at 10% -10%, #2a2c57 0%, transparent 60%),
-                  radial-gradient(800px 400px at 100% 0%, #3b2e5a 0%, transparent 60%),
-                  linear-gradient(180deg, #0b0c1a 0%, var(--bg) 100%);
-      color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
-      overflow:hidden;
+      min-height:100vh; background:var(--bg); color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      overflow:hidden; display:flex; justify-content:center; align-items:center;
     }
-    .card{
-      width:min(92vw, 560px); background:var(--card); border-radius:24px; padding:32px; position:relative;
-      box-shadow:0 10px 35px rgba(0,0,0,.45), 0 2px 0 1px rgba(255,255,255,.04) inset;
-      text-align:center; overflow:visible;
-      animation:pop .6s cubic-bezier(.2, .9, .2, 1) both;
-    }
-    @keyframes pop{from{transform:scale(.92); opacity:0} to{transform:scale(1); opacity:1}}h1{font-size: clamp(28px, 4.5vw, 42px); margin:0 0 14px; letter-spacing:.5px}
-p.lead{opacity:.85; margin:.25rem 0 1.5rem}
+    .hidden{display:none}/* Intro screen */
+#intro{
+  text-align:center;
+  animation:fadeIn 1.2s ease;
+}
+#intro h1{
+  font-size:clamp(32px,6vw,54px);
+  color:var(--accent);
+  margin-bottom:20px;
+  animation:pulse 1.5s infinite;
+}
+#intro button{
+  padding:12px 28px; font-size:20px; font-weight:700; border:none; border-radius:30px;
+  background:var(--yes); cursor:pointer; color:#063; box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* Main card */
+.card{
+  width:min(92vw, 560px); background:var(--card); border-radius:24px; padding:32px;
+  text-align:center; box-shadow:0 10px 35px rgba(0,0,0,.45);
+  animation:pop .6s ease both;
+}
+@keyframes pop{from{transform:scale(.92); opacity:0}to{transform:scale(1); opacity:1}}
+
+.typing{font-size:clamp(24px,4vw,38px); white-space:nowrap; border-right:3px solid var(--accent); width:0; overflow:hidden; animation:typing 4s steps(30,end) forwards, blink .7s step-end infinite; margin-bottom:20px}
+@keyframes typing{to{width:100%}}
+@keyframes blink{50%{border-color:transparent}}
 
 .buttons{position:relative; height:140px; display:flex; align-items:center; justify-content:center; gap:16px}
-.btn{
-  position:relative; border:none; border-radius:999px; padding:14px 26px; font-weight:700; font-size:18px;
-  cursor:pointer; transition:transform .08s ease, box-shadow .2s ease, background .2s ease; user-select:none;
-  box-shadow:0 8px 20px rgba(0,0,0,.25);
-}
-.btn:active{transform:translateY(1px) scale(.98)}
-.yes{background:var(--yes); color:#063;}
-.no{background:var(--no); color:#fff;}
+.btn{border:none; border-radius:999px; padding:14px 26px; font-weight:700; font-size:18px; cursor:pointer; transition:transform .08s ease; box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.yes{background:var(--yes); color:#063}
+.no{background:var(--no); color:#fff}
 
-.footer{margin-top:18px; font-size:13px; opacity:.6}
+/* Success screen */
+.big-msg{font-size:clamp(28px,5vw,50px); font-weight:900; margin:10px 0; color:var(--accent);}
+.sub-msg{opacity:.85; margin-top:8px}
 
-.hidden{display:none}
+/* Floating hearts */
+.heart{position:absolute; pointer-events:none; opacity:.2; font-size:22px; animation: floatUp 10s linear infinite}
+@keyframes floatUp{from{transform:translateY(100vh);} to{transform:translateY(-10vh);}}
 
-/* Floating hearts background */
-.heart{position:absolute; pointer-events:none; opacity:.15; font-size:22px; animation: floatUp 12s linear infinite}
-@keyframes floatUp { from{ transform:translateY(40px); } to{ transform:translateY(-120vh);} }
-
-/* Success message */
-.big-msg{ font-size: clamp(28px, 5vw, 48px); font-weight:900; letter-spacing:.5px; margin:6px 0 0; }
-.sub-msg{ opacity:.85; margin-top:8px }
-
-/* Canvas sits behind content when active */
+/* Canvas fireworks */
 #fxCanvas{position:fixed; inset:0; z-index:0; pointer-events:none;}
-.card, .heart { z-index: 1; }
+.card, .heart{z-index:1}
+
+/* Rose explosion */
+.rose{position:absolute; font-size:28px; pointer-events:none; animation:roseFly 3s forwards ease-out}
+@keyframes roseFly{to{transform:translateY(-120vh) rotate(360deg); opacity:0}}
 
   </style>
 </head>
 <body>
-  <canvas id="fxCanvas"></canvas>  <!-- decorative hearts --><span class="heart" style="left:8%; animation-delay:0s">💖</span> <span class="heart" style="left:24%; animation-delay:2s">💘</span> <span class="heart" style="left:42%; animation-delay:4s">💝</span> <span class="heart" style="left:64%; animation-delay:1s">💞</span> <span class="heart" style="left:82%; animation-delay:3s">💓</span>
+  <canvas id="fxCanvas"></canvas>  <!-- Floating hearts background --><span class="heart" style="left:10%; animation-delay:0s">💖</span> <span class="heart" style="left:30%; animation-delay:2s">💘</span> <span class="heart" style="left:55%; animation-delay:1s">💝</span> <span class="heart" style="left:75%; animation-delay:3s">💞</span> <span class="heart" style="left:90%; animation-delay:5s">💓</span>
 
-  <section class="card" id="card">
-    <h1>Do you love Mohamed?</h1>
-    <p class="lead">Answer honestly 😄</p><div class="buttons" id="btnWrap">
-  <button class="btn yes" id="yesBtn" aria-label="Yes">Yes ❤️</button>
-  <button class="btn no" id="noBtn" aria-label="No">No 😅</button>
-</div>
+  <!-- Intro screen -->  <section id="intro">
+    <h1>💌 Click to start 💌</h1>
+    <button id="startBtn">Start</button>
+  </section>  <!-- Main card -->  <section class="card hidden" id="card">
+    <div class="typing">Do you love Mohamed?</div>
+    <div class="buttons" id="btnWrap">
+      <button class="btn yes" id="yesBtn">Yes ❤️</button>
+      <button class="btn no" id="noBtn">No 😅</button>
+    </div>
+    <div id="success" class="hidden">
+      <div class="big-msg">Mohamed loves you too! 💞</div>
+      <div class="sub-msg">Forever and always 🌹</div>
+    </div>
+  </section><audio id="bgMusic" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"></audio>
 
-<div id="success" class="hidden">
-  <div class="big-msg">Mohamed loves you too! 💞</div>
-  <div class="sub-msg">Forever and always.</div>
-</div>
+  <script>
+    const startBtn=document.getElementById('startBtn');
+    const intro=document.getElementById('intro');
+    const card=document.getElementById('card');
+    const yesBtn=document.getElementById('yesBtn');
+    const noBtn=document.getElementById('noBtn');
+    const wrap=document.getElementById('btnWrap');
+    const success=document.getElementById('success');
+    const music=document.getElementById('bgMusic');
+    const canvas=document.getElementById('fxCanvas');
+    const ctx=canvas.getContext('2d');
 
-<div class="footer">Made with love 💗</div>
+    function resizeCanvas(){canvas.width=window.innerWidth; canvas.height=window.innerHeight;}
+    resizeCanvas(); window.addEventListener('resize',resizeCanvas);
 
-  </section>  <script>
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn  = document.getElementById('noBtn');
-    const wrap   = document.getElementById('btnWrap');
-    const success= document.getElementById('success');
-    const card   = document.getElementById('card');
-    const canvas = document.getElementById('fxCanvas');
-    const ctx    = canvas.getContext('2d');
+    startBtn.onclick=()=>{intro.classList.add('hidden'); card.classList.remove('hidden');}
 
-    // Resize canvas to full screen
-    function resizeCanvas(){ canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    // Make the NO button run away
     function moveNo(){
-      const btn = noBtn;
-      const pad = 16;
-      const maxX = window.innerWidth  - btn.offsetWidth  - pad;
-      const maxY = window.innerHeight - btn.offsetHeight - pad;
-      const x = Math.random() * maxX;
-      const y = Math.random() * maxY;
-      btn.style.position = 'fixed';
-      btn.style.left = x + 'px';
-      btn.style.top  = y + 'px';
+      const btn=noBtn; const pad=16;
+      const maxX=window.innerWidth-btn.offsetWidth-pad;
+      const maxY=window.innerHeight-btn.offsetHeight-pad;
+      btn.style.position='fixed';
+      btn.style.left=Math.random()*maxX+'px';
+      btn.style.top=Math.random()*maxY+'px';
     }
+    noBtn.addEventListener('mouseenter',moveNo);
+    noBtn.addEventListener('click',moveNo);
+    noBtn.addEventListener('touchstart',e=>{e.preventDefault();moveNo();},{passive:false});
 
-    noBtn.addEventListener('mouseenter', moveNo);
-    noBtn.addEventListener('click', moveNo);
-    noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); moveNo(); }, {passive:false});
-
-    // Fireworks engine (tiny, no libraries)
-    const bursts = []; // active particles
-
-    function burst(x, y){
-      const colors = ['#ff4d6d','#ffd166','#06d6a0','#118ab2','#c77dff','#f72585'];
-      const count = 120;
-      for(let i=0;i<count;i++){
-        const angle = (Math.PI * 2) * Math.random();
-        const speed = 2 + Math.random() * 5;
-        bursts.push({
-          x, y,
-          vx: Math.cos(angle)*speed,
-          vy: Math.sin(angle)*speed,
-          g: 0.035 + Math.random()*0.02, // gravity
-          life: 90 + 30*Math.random(),
-          size: 2 + Math.random()*3,
-          color: colors[(Math.random()*colors.length)|0],
-          alpha: 1
-        });
+    const bursts=[];
+    function burst(x,y){
+      const colors=['#ff4d6d','#ffd166','#06d6a0','#118ab2','#c77dff','#f72585'];
+      for(let i=0;i<100;i++){
+        const angle=Math.random()*2*Math.PI;
+        const speed=2+Math.random()*5;
+        bursts.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,g:0.03+Math.random()*0.02,life:90+Math.random()*30,size:2+Math.random()*3,color:colors[(Math.random()*colors.length)|0],alpha:1});
       }
     }
-
     function animate(){
-      ctx.clearRect(0,0,canvas.width, canvas.height);
-      for(let i=bursts.length-1; i>=0; i--){
-        const p = bursts[i];
-        p.vy += p.g; // gravity
-        p.x  += p.vx;
-        p.y  += p.vy;
-        p.life -= 1;
-        p.alpha = Math.max(0, p.life/120);
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-        ctx.fill();
-        if(p.life <= 0 || p.y > canvas.height+10){ bursts.splice(i,1); }
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for(let i=bursts.length-1;i>=0;i--){
+        const p=bursts[i];
+        p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.life--; p.alpha=Math.max(0,p.life/120);
+        ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+        if(p.life<=0)bursts.splice(i,1);
       }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(animate);
+      ctx.globalAlpha=1; requestAnimationFrame(animate);
     }
     animate();
 
     function celebrate(){
-      // multiple bursts across the screen
-      const times = 12;
-      for(let i=0;i<times;i++){
-        setTimeout(()=>{
-          const x = Math.random() * canvas.width * 0.9 + canvas.width*0.05;
-          const y = Math.random() * canvas.height * 0.4 + canvas.height*0.1;
-          burst(x,y);
-        }, i*180);
+      music.play();
+      for(let i=0;i<12;i++){
+        setTimeout(()=>{burst(Math.random()*canvas.width,Math.random()*canvas.height*0.5);},i*200);
       }
-      // center burst
-      const rect = card.getBoundingClientRect();
-      burst(rect.left + rect.width/2, rect.top + 30);
+      // roses explosion
+      for(let i=0;i<30;i++){
+        const rose=document.createElement('div');
+        rose.textContent='🌹';
+        rose.className='rose';
+        rose.style.left=(window.innerWidth/2)+'px';
+        rose.style.top=(window.innerHeight/2)+'px';
+        document.body.appendChild(rose);
+        setTimeout(()=>rose.remove(),3000);
+      }
     }
 
-    yesBtn.addEventListener('click', () => {
-      wrap.classList.add('hidden');
-      success.classList.remove('hidden');
-      celebrate();
-    });
+    yesBtn.onclick=()=>{wrap.classList.add('hidden'); success.classList.remove('hidden'); celebrate();}
   </script></body>
 </html>
